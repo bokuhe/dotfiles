@@ -150,6 +150,11 @@ It is sourced near the bottom of `.zshrc`: **after** `shell/update-check.zsh`, s
 The `openclaw` CLI manages its own completion snippet in `~/.zshrc`, which here is a symlink into the repo. Its `update`/`doctor`/`setup` flows treat the profile as configured when they find a line that is exactly `# OpenClaw Completion` (or one containing the machine-specific absolute cache path); if neither is present they append their own block, hardcoded to `/Users/<user>/.openclaw/...`, at the end of the file. The explicit `openclaw completion --install` goes further: it deletes that header **and the single line below it**, deletes any line containing the absolute path, and re-appends the hardcoded block.
 
 `.zshrc` therefore keeps the exact header as a marker so the automatic flows never touch the file, parks a throwaway comment in the slot directly under it, and on the line after that sources `${OPENCLAW_STATE_DIR:-$HOME/.openclaw}/completions/openclaw.zsh` — the same resolution the CLI itself uses. That line matches none of the installer's patterns (not the header, no literal `openclaw completion`, no absolute path), so it survives a `--install`. The accepted cost: an explicit `--install` still appends a duplicate absolute-path block at EOF — a harmless double-source, reverted with `git checkout shell/.zshrc`. A local, untracked `~/.zshrc` stub that sources the repo file would remove even that, at the price of changing the symlink scheme in `install.sh`.
+
+### Sentry CLI completion
+
+`sentry cli setup` installs `_sentry` into `${XDG_DATA_HOME:-~/.local/share}/zsh/site-functions` and appends a `# sentry` marker plus a one-line `fpath`/`compdef` snippet to the end of `~/.zshrc`, with the absolute path of that directory written into the line. `.zshrc` keeps that snippet in its own section, with the path written as `${XDG_DATA_HOME:-$HOME/.local/share}` so the same line works on every machine. The marker stays directly above the line because `sentry cli uninstall` removes the marker and the one line under it. Setup treats the file as configured only when it finds its exact absolute-path line, so re-running it appends a duplicate at EOF. The duplicate is harmless and is reverted with `git checkout shell/.zshrc`.
+
 ---
 
 ## Symlink Mapping

@@ -541,6 +541,19 @@ source "$DOTFILES_DIR/shell/plugin-update.zsh"
 [ -f "${OPENCLAW_STATE_DIR:-$HOME/.openclaw}/completions/openclaw.zsh" ] && source "${OPENCLAW_STATE_DIR:-$HOME/.openclaw}/completions/openclaw.zsh"
 
 #-------------------------------------------------------------
+# Sentry CLI completion (opt-in per machine)
+#
+# `sentry cli setup` appends "# sentry" + the line below at EOF with a
+# hardcoded absolute path; here the path is resolved the way the CLI does
+# (XDG_DATA_HOME, else ~/.local/share). `sentry cli uninstall` removes the
+# "# sentry" marker plus the ONE line under it, so keep them adjacent.
+# ponytail: setup only recognizes its absolute-path line, so a re-run appends
+# a duplicate at EOF; recover with `git checkout shell/.zshrc`. See docs/design.md.
+#-------------------------------------------------------------
+# sentry
+fpath=("${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions" $fpath); if [[ -o interactive ]]; then if ! (( $+functions[compdef] )); then autoload -Uz compinit; compinit; fi; autoload -Uz _sentry; compdef _sentry sentry; fi
+
+#-------------------------------------------------------------
 # fastfetch (system info banner on shell startup — opt-in per machine)
 #
 # Sourced after the update check (so its synchronous fetch finishes first)
