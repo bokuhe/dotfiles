@@ -554,6 +554,18 @@ source "$DOTFILES_DIR/shell/plugin-update.zsh"
 fpath=("${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions" $fpath); if [[ -o interactive ]]; then if ! (( $+functions[compdef] )); then autoload -Uz compinit; compinit; fi; autoload -Uz _sentry; compdef _sentry sentry; fi
 
 #-------------------------------------------------------------
+# Google Cloud SDK PATH + gcloud completion (opt-in per machine)
+#
+# The installer appends these lines at EOF with a hardcoded absolute path;
+# here they use $HOME (the installer's default location on macOS and Linux)
+# and sit before mise so mise stays last on PATH.
+# ponytail: a re-run of the installer only recognizes its absolute-path lines,
+# so it appends a duplicate at EOF; recover with `git checkout shell/.zshrc`.
+#-------------------------------------------------------------
+[ -f "$HOME/google-cloud-sdk/path.zsh.inc" ] && . "$HOME/google-cloud-sdk/path.zsh.inc"
+[ -f "$HOME/google-cloud-sdk/completion.zsh.inc" ] && . "$HOME/google-cloud-sdk/completion.zsh.inc"
+
+#-------------------------------------------------------------
 # fastfetch (system info banner on shell startup — opt-in per machine)
 #
 # Sourced after the update check (so its synchronous fetch finishes first)

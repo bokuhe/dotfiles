@@ -70,7 +70,7 @@ When more than one runtime version manager is installed on the same machine (e.g
 1. `sdkman` — only manages JVM tooling (`java`, `gradle`, …). No overlap with other managers, so its position does not matter.
 2. `rbenv` — prepends `~/.rbenv/shims`.
 3. `nvm` — prepends `$NVM_DIR/versions/node/<version>/bin`.
-4. `mise` — sourced from the bottom of `.zshrc`, after every other PATH-mutating block (including `$HOME/.local/bin`, OpenClaw completions, and the managers above).
+4. `mise` — sourced from the bottom of `.zshrc`, after every other PATH-mutating block (including `$HOME/.local/bin`, OpenClaw completions, the Google Cloud SDK, and the managers above).
 
 `mise` is intended to be the unified replacement for the older single-language managers, so it must come last on machines where both are still installed: that way `.tool-versions` resolution wins over a stale `nvm`/`rbenv` shim. If `mise` is not installed, `shell/mise.zsh` is a no-op and the older managers continue to work as before.
 
@@ -154,6 +154,10 @@ The `openclaw` CLI manages its own completion snippet in `~/.zshrc`, which here 
 ### Sentry CLI completion
 
 `sentry cli setup` installs `_sentry` into `${XDG_DATA_HOME:-~/.local/share}/zsh/site-functions` and appends a `# sentry` marker plus a one-line `fpath`/`compdef` snippet to the end of `~/.zshrc`, with the absolute path of that directory written into the line. `.zshrc` keeps that snippet in its own section, with the path written as `${XDG_DATA_HOME:-$HOME/.local/share}` so the same line works on every machine. The marker stays directly above the line because `sentry cli uninstall` removes the marker and the one line under it. Setup treats the file as configured only when it finds its exact absolute-path line, so re-running it appends a duplicate at EOF. The duplicate is harmless and is reverted with `git checkout shell/.zshrc`.
+
+### Google Cloud SDK
+
+The SDK installer (`install.sh`) appends a PATH line and a completion line for `~/google-cloud-sdk` to the end of `~/.zshrc`, with the absolute home path written in. `.zshrc` keeps them in their own section as `$HOME/google-cloud-sdk/...` and places it before mise, since `path.zsh.inc` prepends to PATH and mise must stay last. Re-running the installer only recognizes its absolute-path lines, so it appends a duplicate at EOF — harmless, reverted with `git checkout shell/.zshrc`. Package-manager installs (apt/dnf/Homebrew) don't use these files and are unaffected.
 
 ---
 
